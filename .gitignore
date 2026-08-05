@@ -1,0 +1,84 @@
+# Deny by default.
+#
+# This directory is written to by Claude Code itself, on its own schedule, and
+# new releases add new files without warning. A blocklist would leak whatever
+# arrives next. So: ignore everything, then re-admit the authored files below.
+#
+# Before adding an exception, ask whether the file is something you WROTE or
+# something the tool GENERATED. Only the former belongs in version control.
+
+*
+
+# --- Authored configuration -------------------------------------------------
+
+!.gitignore
+!CLAUDE.md
+!settings.json
+!statusline-command.sh
+
+# --- Authored behaviour -----------------------------------------------------
+
+!skills/
+!skills/**
+!agents/
+!agents/**
+!commands/
+!commands/**
+!hooks/
+!hooks/**
+
+# --- Authored notes ---------------------------------------------------------
+#
+# memory/ holds hand-written design specs that span projects. session-log.md is
+# the append-only record written by /wrap — generated, but by intent and worth
+# keeping.
+
+!memory/
+!memory/**
+!session-log.md
+
+# --- Never track ------------------------------------------------------------
+#
+# Listed explicitly despite the `*` above, so that a future exception cannot
+# accidentally re-admit them.
+
+.credentials.json
+settings.local.json
+**/settings.local.json
+*.log
+infra-violations.log
+history.jsonl
+stats-cache.json
+policy-limits.json
+remote-settings.json
+mcp-needs-auth-cache.json
+.last-*
+
+# Generated per-session or per-project state.
+projects/
+remote/
+sessions/
+session-env/
+.session-starts/
+tasks/
+teams/
+todos/
+jobs/
+daemon/
+file-history/
+shell-snapshots/
+paste-cache/
+downloads/
+backups/
+cache/
+debug/
+telemetry/
+statsig/
+usage-data/
+ide/
+
+# Installed plugin caches — these belong to their own upstream repositories.
+plugins/
+
+# Superseded.
+claude.md.old
