@@ -12,10 +12,10 @@
     "pr": ""
   },
   "permissions": {
-    "defaultMode": "auto",
     "allow": [
       "mcp__codegraph__*"
-    ]
+    ],
+    "defaultMode": "auto"
   },
   "model": "opus[1m]",
   "hooks": {
@@ -56,16 +56,22 @@
     "ralph-loop@claude-plugins-official": true,
     "tufte-press@imsmith-marketplace": true,
     "session-wrap@imsmith-marketplace": true,
-    "infra-preferences@imsmith-marketplace": true,
     "codebase-forensics@imsmith-marketplace": true,
     "beam-style-guard@imsmith-marketplace": true,
-    "rust-analyzer-lsp@claude-plugins-official": false
+    "rust-analyzer-lsp@claude-plugins-official": false,
+    "infra-preferences@infra-preferences-local": true
   },
   "extraKnownMarketplaces": {
     "impeccable": {
       "source": {
         "source": "github",
         "repo": "pbakaus/impeccable"
+      }
+    },
+    "infra-preferences-local": {
+      "source": {
+        "source": "directory",
+        "path": "/home/imsmith/github/infra-preferences"
       }
     }
   },
