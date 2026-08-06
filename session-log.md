@@ -116,3 +116,4 @@
 20260804T23:41 PDT imsmith 0.5h wrote ISSUES.md across 49 repos (195 verified defects, 6 claims rejected)
 20260805T13:16 PDT imsmith 5.5h shipped llmagent :exec binding adapter via supervised agent team; designed execution broker
 20260805T16:09 PDT imsmith 2.5h split CLAUDE.md into 7 skills; rebuilt infra-preferences into a live plugin
+20260805T23:42 PDT imsmith 4h built YTD Tufte report; RED/GREEN skills to stop plan-origin defects
