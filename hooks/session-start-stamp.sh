@@ -1,22 +1,13 @@
 #!/usr/bin/env bash
-# SessionStart hook: stamp the session start time (epoch seconds) keyed by cwd,
-# so the /wrap skill can compute elapsed session hours.
-#
-# Keyed by cwd slug (path with '/' -> '-'), matching the ~/.claude/projects/<slug>
-# convention. This keeps concurrent sessions in different projects from clobbering
-# each other. Does NOT re-stamp on "compact" (that would discard the real start).
+# Inactive JSON boundary adapter. Writes only into this collection's state/.
+# Usage: session-start-stamp.sh PRODUCER < payload.json
+set -euo pipefail
 
+producer=${1:?usage: session-start-stamp.sh PRODUCER}
 input=$(cat)
-source=$(printf '%s' "$input" | jq -r '.source // empty')
-
-# Auto-compaction restarts the session mid-work; preserve the original start time.
-[ "$source" = "compact" ] && exit 0
-
-cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
-[ -z "$cwd" ] && cwd="$PWD"
-slug=$(printf '%s' "$cwd" | sed 's#/#-#g')
-
-dir="$HOME/.claude/.session-starts"
-mkdir -p "$dir"
-date +%s > "$dir/$slug"
-exit 0
+source=$(printf '%s' "$input" | jq -er '.source // "startup" | select(type == "string")')
+[ "$source" = compact ] && exit 0
+session=$(printf '%s' "$input" | jq -er '.session_id | select(type == "string" and length > 0)')
+cwd=$(printf '%s' "$input" | jq -er '.cwd | select(type == "string" and length > 0)')
+hook_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+tclsh "$hook_dir/../tools/resources.tcl" session start "$producer" "$session" "$cwd" "$source" >/dev/null

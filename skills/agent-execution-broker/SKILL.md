@@ -31,10 +31,12 @@ Status: **not implemented.**
 ## Read the full spec
 
 ```text
-~/.claude/memory/agent-execution-broker-spec.md
+../../memory/agent-execution-broker-spec.md
 ```
 
 ## Related
 
 Shares its shape with the `credentials-broker` skill; the two meet at the
 ambient-environment problem.
+
+Resolve relative resource paths from this skill directory, not the process cwd.

@@ -1,60 +1,22 @@
 ---
 name: cross-session-memory
-description: Use when the user references prior work you have no context for ("what did we do last week", "we were working on X", "where did I leave off"), when reconciling what you remember against what is actually in a repo, when a task spans multiple projects and you need a timeline, or when you need another project's status without switching to it. Reads the append-only session log and per-project status bookmarks written by /wrap.
+description: Recover prior work, reconcile remembered state against current evidence, or record cross-harness continuity using the shared memory collection. Use for references to past sessions and project handoffs.
 ---
 
-# Cross-Session Awareness
+# Cross-session memory
 
-Two persistent records live outside auto-loaded memory. Consult them on demand.
+Read [the shared memory contract](../../memory/CONTEXT.md). Resolve these paths
+from this skill directory, not the current project directory.
 
-## Session log — start here
+Start with the relevant slice of [the historical ledger](../../session-log.md).
+Then read matching `memory/entries/<scope>/` records or the specific native
+project notes under `memory/native/`. Do not bulk-load every project's history.
+Historical completion claims need verification against present repository state.
 
-`~/.claude/session-log.md` is append-only, one line per session, written by the
-`/wrap` skill. Format:
+To record a handoff, use `tools/resources.tcl memory record SCOPE PRODUCER SESSION`
+from the collection root, passing Markdown on stdin. Include the evidence,
+remaining work, and uncertainty. Each call publishes an independent record.
 
-```text
-YYYYMMDDTHH:MM TZ <project> <description>
-```
-
-`tail -30` is usually enough. This is the lighter read — prefer it for quick
-orientation before pulling any project status file.
-
-```bash
-tail -30 ~/.claude/session-log.md
-```
-
-To scope to one project:
-
-```bash
-grep -i '<project>' ~/.claude/session-log.md | tail -20
-```
-
-## Per-project status bookmarks
-
-`~/.claude/projects/<mangled-path>/memory/project_status.md` holds a "you are
-here" bookmark, also written by `/wrap`.
-
-The one for the **current cwd auto-loads** via that project's `MEMORY.md` — do
-not re-read it, you already have it.
-
-**Other projects' status files do not auto-load.** Read them explicitly when the
-user asks about cross-project state, or when working portfolio-wide in
-`~/github/`. The directory name is the absolute path with `/` replaced by `-`:
-
-```bash
-# ~/github/wagger -> -home-imsmith-github-wagger
-cat ~/.claude/projects/-home-imsmith-github-wagger/memory/project_status.md
-```
-
-To find one without guessing the mangling:
-
-```bash
-ls ~/.claude/projects/ | grep -i wagger
-```
-
-## Order of operations
-
-1. Session log first — cheap, gives the timeline and names the projects.
-2. Only then pull specific `project_status.md` files the log points at.
-3. Do not bulk-read every project's status. That is what the log exists to
-   prevent.
+Native memory tools are not redirected to this collection. Do not claim that
+writing a native harness memory also updated shared memory. Preferences and
+SOUL require deliberate promotion into `context/`, retaining provenance.

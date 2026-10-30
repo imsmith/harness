@@ -19,7 +19,7 @@ Status: **not yet implemented.** `cliff` is the first major consumer.
 The complete design lives at:
 
 ```text
-~/.claude/memory/credentials-broker-spec.md
+../../memory/credentials-broker-spec.md
 ```
 
 Read it before proposing any credential-handling mechanism, so a new design does
@@ -31,3 +31,5 @@ Shares its shape with the agent execution broker — both meet at the
 ambient-environment problem, where a process inherits authority from its
 surroundings rather than being granted it explicitly. See the
 `agent-execution-broker` skill.
+
+Resolve relative resource paths from this skill directory, not the process cwd.

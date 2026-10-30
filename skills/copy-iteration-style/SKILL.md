@@ -24,7 +24,7 @@ addressed to Ian himself.
 ## Read the full note
 
 ```text
-~/.claude/memory/copy-iteration-style.md
+../../memory/copy-iteration-style.md
 ```
 
 Read it before the first draft, not as a cleanup pass afterward — the rejected
@@ -38,3 +38,5 @@ for, why it exists. The explanatory body below it belongs to
 rather than a reader deciding whether to care.
 
 Persuasive compression applied to an explanation produces confident vagueness.
+
+Resolve relative resource paths from this skill directory, not the process cwd.

@@ -117,3 +117,64 @@
 20260805T13:16 PDT imsmith 5.5h shipped llmagent :exec binding adapter via supervised agent team; designed execution broker
 20260805T16:09 PDT imsmith 2.5h split CLAUDE.md into 7 skills; rebuilt infra-preferences into a live plugin
 20260805T23:42 PDT imsmith 4h built YTD Tufte report; RED/GREEN skills to stop plan-origin defects
+20260806T23:52 PDT anemos 10h audited codebase, hardened supervision and trust boundary across 23 commits
+20260806T23:55 PDT codegraph 6h designed live semantic modeler for BEAM/CL/Tcl on comn substrate
+20260808T19:50 PDT semnet 8h built BEAM core end-to-end (12 tasks), fixed C1/C2/C4, standardized partition handling
+20260809T12:21 PDT anemos ~9h merged hardening branch; parser totality via fuzzing; comn as pinned git dep
+20260809T13:07 PDT semnet 0.75h fixed C3 — relocated now decided from target filesystem; isolated suite green
+20260809T13:46 PDT semnet 0.5h fixed exclude_otp? option drop + unknown-option validation; merged BEAM core to main
+20260809T13:48 PDT avx-waf-test 2.5h wrote httpd+ModSecurity CRS4 runbook and fleet-deploy Livebook
+20260811T05:21 PDT bin ~8h built and merged pickup — local web UI over ~/bin, 13 tasks, 140 tests
+20260813T10:13 PDT imsmith 0.25h traced Aviatrix API spec origin: support portal + CoPilot UI, not the controller
+20260820T00:59 PDT curly-umbrella 4h built cu-browse federated index reader + cu-hash content-identity pass
+20260820T23:38 PDT curly-umbrella 7h replaced bash/RSS pipeline with schema-3 feed server via supervised agent team
+20260823T00:21 PDT curly-umbrella ~10h sanitised history, then specced/planned/shipped the installable via 8-task SDD
+20260824T07:13 PDT curly-umbrella 4h shipped duplicates export to main, built cu-cull culling gallery
+20260824T21:21 PDT cu-cull ~3h gave the Tk gallery controls, responsiveness and whole paths
+20260825T17:14 PDT imsmith 3h fixed pihole sinkhole breaking firefox push, ruled out NFS for NAS
+20260825T17:16 PDT curly-umbrella 6.5h merged media-identity: YouTube identity from yt-dlp sidecars
+20260828T15:21 PDT cordoba ~4.75h built and merged Cordoba v1, read-only web viewer over the cu.db federation
+20260923T23:41 PDT standards ~1h added telemetry/openinference registry entry, ran Phase 7 SAML discovery/attribute-profiles catalog curation
+20260924T10:23 PDT visual 5h built project visualizer, added manifest-awareness + real-repo C4 parser fixes
+20260924T17:16 PDT cns_lan 4.25h migrated to Phoenix/busybody, fixed Plex path bug, integrated comn (Secrets/Errors/Events)
+20260928T13:50 PDT avx-ms-sentinel 6h fixed ledger whole-table reads + per-record writes; connector deploy green
+20260928T13:59 PDT imsmith 0.35h documented software-description-registry convergence across 5 projects
+20260928T15:17 PDT imsmith 1.25h wrote code-understanding-approaches + relic-semnet convergence vision
+20260930T14:23 PDT ex_jhash 4h built and reviewed five Jenkins hash modules, then docs, README, SPDX headers
+20261001T12:42 PDT ex_id 2.5h turned app_id.ex into documented, tested Mix library with EDN blocklist
+20261001T14:16 PDT ex_edn 1.25h built dependency-free EDN lib and migrated wagger, llmagent, yesman off Eden
+20261002T16:17 PDT cozybase 7.25h added docs, SPDX and SBOM; fixed security gaps; added provisioning rollback
+20261003T13:32 PDT llmagent 8h built Anemos program: hot reload, verbs, events, rules view, routing rules, introspection
+20261004T15:41 PDT anemos 3.25h closed A-47/A-22/A-34/A-35 and seven more issues; structured errors; all uncommitted
+20261009T08:51 PDT relic 1.5h built Python and C frontends to Safe IR, resolved all ISSUES.md entries
+20261009T13:22 PDT gridtop ~4h wired live local mode, hooks for codex/opencode/hermes, claude+codex quota, flex columns
+20261009T14:04 PDT pithos ~8h built nix, flatpak, gems ecosystems; docs pass, install guide, as-built arch/
+20261009T14:16 PDT pithos 1h built appimage ecosystem: update-info tracked names, zsync+GitHub digests, range serving
+20261012T23:12 PDT animated-giggle ~1.75h removed GH Actions cron, ungated publish timer, built stars find+mcp, closed all open items
+20261013T00:02 PDT wagger 0.5h merged fly-deploy to main, closed six ISSUES.md entries, pushed; ex_edn remote still blocks deploy
+20261013T14:10 PDT ex_yang 0.25h added dialyxir, fixed Ecto schema t() gap, released v0.3.0, pruned worktrees
+20261013T14:25 PDT ex_hcl ~1h migrated to Elixir 1.20 type checker, full @spec coverage, dialyzer clean, merged main
+20261013T14:30 PDT ex_id ~2h migrated app_id to Elixir 1.20 type system, added dialyxir, published v0.1.0 to GitHub
+20261013T14:39 PDT ex_tcld ~2h moved to Elixir 1.20 type checker, doctests, Dialyzer, CI, published repo
+20261013T14:45 PDT comn 6.5h Elixir 1.20, ADR-0001 event sinks, Stream/Bus/Merkel/Table facades, Ecto backend; v0.6.0-v0.6.2 tagged
+20261013T15:24 PDT busybody 0.5h upgraded to Elixir 1.20, added dialyzer+specs, LiveView 1.2, cleared CVEs; merged
+20261013T16:40 PDT mgate 0.5h updated toolchain/deps to Elixir 1.20.4/OTP 29.1.1, fixed port collision, began purpose brainstorm
+20261014T12:37 PDT anemos 2h bumped Erlang 29.1.2/comn v0.6.3/all deps, dialyzer+credo clean, merged to main
+20261014T13:25 PDT anemos 0.75h rebased 10-04 worktree onto main, dialyzer-fixed A-22 specs, removed worktrees
+20261014T15:17 PDT design-system ~3h split gos-js/gos-ui, lifted status ramp, v2 components, console kit rewritten
+20261014T15:53 PDT agento ~0.5h bumped Elixir 1.20/OTP 29 pins, all hex deps, esbuild/tailwind; precommit green
+20261014T16:27 PDT wagger ~1.5h upgraded to Elixir 1.20.4/OTP 29.1.2, updated all deps, git deps for ex_edn+busybody, Fly deploy green
+20261014T16:39 PDT paperclip ~4h updated deps, fixed ISSUES.md defects, wired comn v0.6.3 and busybody client
+20261014T16:44 PDT pithos 7.5h built init/serve/import tasks, AppStream rpm+flatpak, enrol+verdict pages, OpenAPI, apt proxy proven vs Debian
+20261014T19:14 PDT llmagent 6h updated deps/Elixir; migrated agento web tier to design-system via gos-ui, merged and pinned
+20261015T08:09 PDT updater ~3h updated Elixir/deps, moved UI to gos-ui design system, docs, dialyzer
+20261015T22:50 PDT tinit 7h easysec caps/cgroups, scorecard, then sbexec + NIF + IEx console: busybox gone
+20261015T23:09 PDT metaphyle ~1h built Go/bubbletea claims prototype from mf sketch; TUI, journal, spec
+20261015T23:13 PDT design-system ~3h built component gallery, pill pickers, edge role, 17 more components; merged to main
+20261015T23:18 PDT t3code-7df5368a ~1h added optional group field to busybody registration, all clients
+20261019T15:49 PDT imsmith 6h wired HA local voice + Music Assistant intents; wrote voice-is-an-interface concept + vocabulary.edn
+20261019T15:50 PDT xm-workbench-v0.6 7.0h critiqued XM prototype, assessed Elixir and Lisp rewrites, wrote DESIGN-BRIEF.md
+20261019T23:16 PDT tinit 3h proved busybox-free build, review minors, clock, Tier backoff, easysec policy.tcl enforcer
+20261027T21:21 PDT pithos ~6h executed ADR-0002 plan (11 tasks), review fixes, live wedge fix, per-ecosystem graph arches
+20261027T21:24 PDT comn ~6h shipped v0.7.0: Credo doctrine checks, Handle/Lifecycle facades, sobelow hardening, audits, docs
+20261028T14:49 PDT curly-umbrella 0.25h fixed nightly indexer marking every CIFS row modified (noserverino inodes)

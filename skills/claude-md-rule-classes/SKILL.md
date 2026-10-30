@@ -45,5 +45,7 @@ around a wound that had already healed.
 ## Read the full convention
 
 ```text
-~/.claude/memory/claude-md-rule-classes.md
+../../memory/claude-md-rule-classes.md
 ```
+
+Resolve relative resource paths from this skill directory, not the process cwd.

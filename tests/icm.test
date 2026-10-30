@@ -1,0 +1,25 @@
+#!/usr/bin/env tclsh
+package require tcltest 2
+namespace import ::tcltest::*
+set repo [file dirname [file dirname [file normalize [info script]]]]
+source [file join $repo tools icm.tcl]
+set work [makeDirectory {icm fixture}]
+
+test stamp-1 {fixed roles and stage categories are created} -body {
+    icm::stamp $work/area {inventory reconcile brief}
+    lsort [lmap d [glob -directory $work/area -types d *] {file tail $d}]
+} -result {{00 Inbox} {10 Context} {20 Stages} {30 Outputs} {90 Provenance} {99 Log}}
+
+test stamp-2 {stages are numbered from 21} -body {
+    lsort [lmap d [glob -directory [file join $work area "20 Stages"] -types d *] {file tail $d}]
+} -result {{21 inventory} {22 reconcile} {23 brief}}
+
+test stamp-3 {refuse non-empty destination} -body {
+    icm::stamp $work/area {}
+} -returnCodes error -match glob -result {*not empty*}
+
+test stamp-4 {reject stage names that could escape the tree} -body {
+    icm::stamp $work/escape {../../etc}
+} -returnCodes error -match glob -result {*invalid stage name*}
+
+cleanupTests

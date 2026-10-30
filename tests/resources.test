@@ -1,0 +1,132 @@
+#!/usr/bin/env tclsh
+package require tcltest 2
+namespace import ::tcltest::*
+set repo [file dirname [file dirname [file normalize [info script]]]]
+source [file join $repo tools resources.tcl]
+set fixture [makeDirectory {resource fixture}]
+set ::hub::root $fixture
+proc put {path content} {
+    file mkdir [file dirname $path]
+    set f [open $path w]; puts -nonewline $f $content; close $f
+}
+put $fixture/context/SOUL.md "Shared character\n"
+put $fixture/skills/local/SKILL.md "---\nname: local\ndescription: local test\n---\n"
+put $fixture/library/skills/vendor/local/SKILL.md "different variant"
+file mkdir $fixture/tools $fixture/hooks $fixture/adapters
+file copy $repo/tools/resources.tcl $fixture/tools/resources.tcl
+file copy $repo/hooks/session-start-stamp.sh $fixture/hooks/session-start-stamp.sh
+foreach provider {claude codex opencode hermes} {
+    file copy $repo/adapters/$provider $fixture/adapters/$provider
+}
+
+test catalog-1 {variants retain distinct canonical paths} -body {
+    lmap entry [hub::catalog skills] {dict get $entry path}
+} -result {skills/local/SKILL.md library/skills/vendor/local/SKILL.md}
+
+test traversal-1 {reject parent traversal} -body {
+    hub::path memory/../outside
+} -returnCodes error -match glob -result *traversal*
+
+test traversal-2 {reject absolute input} -body {
+    hub::path /tmp/outside
+} -returnCodes error -match glob -result *relative*
+
+test symlink-1 {reject linked write directories} -setup {
+    file mkdir $fixture/cache
+    file link -symbolic $fixture/cache/escape [file dirname $fixture]
+} -body {
+    hub::path cache/escape/v1
+} -returnCodes error -match glob -result *symlink* -cleanup {
+    file delete $fixture/cache/escape
+}
+
+test memory-1 {preserve provenance and literal multiline body} -body {
+    set body "one\ntwo \[literal\] \$variable"
+    set p [hub::record project codex {session/one} $body]
+    set content [hub::readFile $p]
+    set metadata [lindex [lindex [split $content \n] 0] 1]
+    set actualBody [string range $content [expr {[string first "\n\n" $content] + 2}] end]
+    list [dict get $metadata session] [expr {$actualBody eq "$body\n"}]
+} -result {session/one 1}
+
+test memory-2 {empty memory cannot publish} -body {
+    hub::record project codex session " \n "
+} -returnCodes error -match glob -result *empty*
+
+test memory-3 {concurrent writers produce complete distinct records} -body {
+    set pipes {}
+    for {set i 0} {$i < 12} {incr i} {
+        set command [list [info nameofexecutable] $fixture/tools/resources.tcl memory record concurrent test same-session > /dev/null]
+        set channel [open |$command w]
+        puts $channel "writer $i: complete payload"
+        lappend pipes $channel
+    }
+    foreach channel $pipes {close $channel}
+    set records [glob -directory $fixture/memory/entries/concurrent *.md]
+    set bodies {}
+    foreach p $records {
+        set text [hub::readFile $p]
+        lappend bodies [lindex [split $text \n] 2]
+    }
+    list [llength $records] [llength [lsort -unique $bodies]] \
+        [llength [glob -nocomplain -directory $fixture/memory/entries/concurrent .pending-*]]
+} -result {12 12 0}
+
+test session-1 {same cwd does not merge different sessions; repeat preserves timestamp} -body {
+    set a [hub::sessionStart claude one /same/project startup]
+    set first [hub::readFile $a]
+    set b [hub::sessionStart claude two /same/project startup]
+    hub::sessionStart claude one /different/project resume
+    list [expr {$a ne $b}] [expr {$first eq [hub::readFile $a]}]
+} -result {1 1}
+
+test session-2 {compact creates no replacement record} -body {
+    list [hub::sessionStart hermes compact-only /project compact] \
+        [file exists $fixture/state/sessions/hermes]
+} -result {{} 0}
+
+test namespace-1 {reject cache namespace traversal} -body {
+    hub::main cache path ../../outside v1
+} -returnCodes error -match glob -result *namespace*
+
+test cache-1 {cache is independent of cwd and partitioned by version} -body {
+    set old [pwd]
+    try {
+        cd [file dirname $fixture]
+        set a [exec [info nameofexecutable] $fixture/tools/resources.tcl cache path engine v1]
+        set b [exec [info nameofexecutable] $fixture/tools/resources.tcl cache path engine v2]
+        list [expr {$a ne $b}] [file isdirectory $a] [file isdirectory $b] \
+            [expr {$a eq "$fixture/cache/engine/v1"}]
+    } finally {cd $old}
+} -result {1 1 1 1}
+
+test adapter-1 {all adapters render this collection without writing files} -body {
+    set results {}
+    foreach provider {claude codex opencode hermes} {
+        set text [exec [info nameofexecutable] $fixture/tools/resources.tcl adapter $provider]
+        lappend results [expr {[string first "$fixture/CONTEXT.md" $text] >= 0 &&
+            [string first @ROOT@ $text] < 0}]
+    }
+    set results
+} -result {1 1 1 1}
+
+test hook-1 {JSON adapter writes local state, including paths with spaces} -body {
+    exec bash $fixture/hooks/session-start-stamp.sh codex << \
+        {{"session_id":"json-session","cwd":"/project with spaces","source":"startup"}}
+    set encoded [binary encode hex json-session]
+    set state [hub::readFile $fixture/state/sessions/codex/$encoded.tcldata]
+    dict get $state cwd
+} -result {/project with spaces}
+
+test hook-2 {malformed payload fails rather than assigning a shared cwd identity} -body {
+    catch {exec bash $fixture/hooks/session-start-stamp.sh codex << {{"cwd":"/project"}}}
+} -result 1
+
+test cli-1 {missing arguments fail with useful usage} -body {
+    exec [info nameofexecutable] $fixture/tools/resources.tcl memory record
+} -returnCodes error -match glob -result {usage: memory*}
+
+set failed $::tcltest::numTests(Failed)
+removeDirectory $fixture
+cleanupTests
+if {$failed} {exit 1}

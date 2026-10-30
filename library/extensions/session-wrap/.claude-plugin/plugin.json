@@ -1,0 +1,9 @@
+{
+  "name": "session-wrap",
+  "version": "0.1.0",
+  "description": "Session wrap-up: summarize work, update memory, log session, and bookmark for resumption",
+  "author": {
+    "name": "imsmith"
+  },
+  "license": "AGPL-3.0"
+}

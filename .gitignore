@@ -37,6 +37,34 @@
 !memory/**
 !session-log.md
 
+# Shared, offline resource collection. Runtime data remains disposable/private.
+!README.md
+!AGENTS.md
+!CONTEXT.md
+!context/
+!context/**
+!adapters/
+!adapters/**
+!library/
+!library/**
+!provenance/
+!provenance/**
+!tools/
+!tools/**
+!tests/
+!tests/**
+!workspaces/
+!workspaces/**
+!cache/
+!cache/CONTEXT.md
+!state/
+!state/CONTEXT.md
+memory/entries/
+memory/native/
+workspaces/runs/
+**/__pycache__/
+**/*.pyc
+
 # --- Never track ------------------------------------------------------------
 #
 # Listed explicitly despite the `*` above, so that a future exception cannot
@@ -82,3 +110,8 @@ plugins/
 
 # Superseded.
 claude.md.old
+
+# Re-admit only the cache contract after the blanket runtime exclusions.
+!cache/
+cache/*
+!cache/CONTEXT.md
