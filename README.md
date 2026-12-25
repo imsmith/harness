@@ -4,6 +4,8 @@ Use this repository to **author shared instructions and procedures**. Start at
 [CONTEXT.md](CONTEXT.md) for task routing. One [inactive entry template](adapters/entry.md)
 serves five harnesses. Some live instructions already refer directly to individual files here.
 
+Browse the [numbered skill guide](SKILLS.md) by category or name. It includes package requirements and links to each variant.
+
 ## Where to make a change
 
 | Intent | Start here |

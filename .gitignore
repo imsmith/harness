@@ -35,6 +35,7 @@
 
 # Shared, offline resource collection. Runtime data remains disposable/private.
 !README.md
+!/SKILLS.md
 !AGENTS.md
 !CONTEXT.md
 !context/
