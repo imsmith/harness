@@ -100,11 +100,24 @@ final counter was 4 with two events per actor. A JSON round trip through
 the generic mission record preserved the exact stamp. No running
 LLMAgent installation was changed.
 
-**Next experiment if coordinator failover is required.** Test three
-disposable Mnesia replicas with majority-enabled transactional tables for
-ownership, reservations and intent. Keep provider calls outside retryable
-transactions. Partition one replica before admission and after intent,
-then rejoin it. Require minority claims to fail, a surviving intent to
-prevent redispatch, and an old writer to fail at the destination even after
-reconnection. Include a cold restart and an inconsistent-database event.
-Document recovery before selecting the backend. These tests have not run.
+**Replicated admission and recovery.** Following the
+[July Mnesia note](../../../Documents/remote.vault.001/src/000%20Zettelkasten/20260716120827%20Mnesia%20for%20Core%20Symbolic%20State.md),
+the [three-replica experiment](../../../github/llmagent/experiments/mnesia/README.md)
+used one majority-enabled table with disk copies on three local BEAM peers.
+Each of 20 races admitted one claimant. The isolated peer could neither
+claim nor settle. The surviving pair retained the outstanding intent and
+blocked redispatch. Reservations survived a clean cold restart and a
+separate abrupt owner halt.
+
+After reconnection, the isolated peer reported an inconsistent database.
+Both table readiness and a successful transactional read still allowed
+stale state. Restarting Mnesia on that peer caught it up in this controlled
+case, where the committed history was known. Quarantine inconsistent peers
+until authority and outstanding work are verified. Require a conditional
+majority commit for admission. Keep external calls outside transactions.
+A simulated destination separately rejected an obsolete writer after the
+new epoch was installed.
+
+Keep the file scheduler as the default. Before adopting an opt-in Mnesia
+backend, test interrupted commits and acknowledgments, asymmetric partitions,
+minority-first startup and recovery of a real destination that enforces epochs.
