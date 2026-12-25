@@ -11,6 +11,7 @@ See [skill recommendations](memory/skill-recommendations.md) for the proposed co
 The [architecture gap review](memory/harness-gap-review.md) traces a job across clients, delegation, interruption and recovery.
 The [scheduling and policy review](memory/scheduling-and-policy.md) covers alternative plans, resource reservations and policy set operations.
 The [parallel mission review](memory/parallel-missions.md) covers concurrent branches, automatic plan changes and distributed ownership.
+The [OTP coordination inventory](memory/otp-coordination.md) maps BEAM facilities and Comn logical clocks to mission recovery.
 
 ## Where to make a change
 
