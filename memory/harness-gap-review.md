@@ -32,6 +32,23 @@ the diff. A Comn provider writes once, a native reader checks the intended
 whole-file revision, and a local report closes the job. A fallback may
 change how we observe an effect. It cannot authorize a second write.
 
+### Issued orders and execution records
+
+LLMAgent `5aba7b1` makes SMEAC the input contract. The
+[order](../../../github/llmagent/lib/llmagent/mission_order.ex) fixes the
+original assignment, intended outcome, execution instructions, support
+and coordination. The [record](../../../github/llmagent/lib/llmagent/mission_record.ex)
+binds execution events to that order by ID and content fingerprint.
+One atomic checkpoint contains both. The heading executor reconstructs
+current ownership and status by replaying the events without dispatch.
+Reassignment leaves the original owner visible. Earlier flat checkpoints
+are converted on the next successful transition.
+
+The common contract also accepts a document preview order in a
+[round-trip test](../../../github/llmagent/test/llmagent/mission_record_test.exs).
+Only the heading mission has an executor. A plan name alone grants no
+authority to run code.
+
 ### What happened when the worker died
 
 | Last durable fact | What the next operator established |
