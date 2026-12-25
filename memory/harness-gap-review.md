@@ -8,6 +8,60 @@ Architecture review · 24 December 2026 · Source inspection, no deployment chan
 
 This is the decision explicitly deferred in [LLMAgent PRD question 1](../../../github/llmagent/arch/prd.md#open-questions). The [market requirements](../../../github/llmagent/arch/mrd.md) already put the job under policy within context. The [earlier gap inventory](../../../github/llmagent/arch/Remaining%20gaps,%20roughly%20ordered%20by%20impact.md) prioritizes registry retirement and dispatch events. Both become concrete dependencies of a resumable job.
 
+## Follow-up experiment · 24 December 2026
+
+LLMAgent `5f803fa` implements [one recoverable mission](../../../github/llmagent/docs/heading-mission.md).
+The [fixture](../../../github/llmagent/test/tools/heading_mission_test.exs) exercises the
+experiment below. The original findings describe the earlier revisions listed
+under Review boundary.
+
+### What the order supplied
+
+Ian's [mission order](../../../Documents/remote.vault.001/src/097%20Orders%20of%20the%20System/50%20Orders,%20Missions/example.mission-order.md)
+separates the commander's intent, a success condition, a named confirmer
+and a finalization action. The [SMEAC glossary](../../../Documents/remote.vault.001/src/097%20Orders%20of%20the%20System/99%20Conversations%20with%20the%20Ghost/SMEAC-Based%20System%20Glossary.md)
+distinguishes the goal from the policy and the resources. The
+[July runtime note](../../../Documents/remote.vault.001/src/000%20Zettelkasten/20260716105710%20System%205%20as%20a%20Runtime%20Contract%20SMEAC%20Augmentation.md)
+calls for machine-checkable constraints and durability. The pilot applies
+these ideas to a title change without importing any network instructions.
+
+The **order** says what must hold. The **checkpoint** says what we can
+prove so far. An operator can read both through `HeadingMission.brief/1`.
+A rule and a chat client can propose the same edit. The principal reviews
+the diff. A Comn provider writes once, a native reader checks the intended
+whole-file revision, and a local report closes the job. A fallback may
+change how we observe an effect. It cannot authorize a second write.
+
+### What happened when the worker died
+
+| Last durable fact | What the next operator established |
+| --- | --- |
+| Intent, before dispatch | The original bytes remained. Outcome stayed unknown. |
+| Intent, after replacement but before the reply | The desired bytes were present. Authorship stayed unknown. |
+| Receipt, before independent confirmation | A fresh read confirmed the edit. Intervening changes prevented acceptance. |
+| Final report, before acknowledgment | Reading the report was sufficient. The old approval could not dispatch again. |
+
+A competing edit survived approval. Cancellation and reassignment invalidated
+earlier decisions. A withdrawn provider, revoked policy and out-of-scope
+proposal all stopped the change. Two concurrent approvals consumed one write.
+The chat fixture used a scripted client and preserved the file contents as
+one function observation. The rule ran in Anemos. An empty Agento session
+record with read-only authority and no model reconciled a lost reply.
+
+### What remains open
+
+The session test loaded Agento's registry in the LLMAgent test VM. The
+deployed dependency, toolbox, manual UI and cross-client authorization
+still need the conformance check in section 3. This experiment covers
+worker loss on one node. It assumes a trusted host, protected checkpoint
+directory and cooperating writers. It does not establish power-loss
+durability or enforce data destinations across chat, logs and remote models.
+
+Policy intersection and child inheritance now narrow dispatch. A running
+child still needs a revocation mechanism and a shared budget. Before
+generalizing to plans, test an operation where reading current state
+cannot establish completion and an operator must resolve uncertainty.
+
 ## Four things to address before adding more providers
 
 ### 1. Preserve who said what
