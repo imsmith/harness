@@ -9,6 +9,7 @@ Browse the [numbered skill guide](SKILLS.md) by category or name. It includes pa
 See [skill recommendations](memory/skill-recommendations.md) for the proposed consolidation and [discoverable operations](memory/discoverable-operations.md) for the capabilities a shared runtime should expose. The [implementation map](memory/operation-implementation-map.md) distinguishes current Comn and LLMAgent capabilities from proposed work.
 
 The [architecture gap review](memory/harness-gap-review.md) traces a job across clients, delegation, interruption and recovery.
+The [scheduling and policy review](memory/scheduling-and-policy.md) covers alternative plans, resource reservations and policy set operations.
 
 ## Where to make a change
 
