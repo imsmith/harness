@@ -8,11 +8,14 @@ Paths in this document are relative to this directory.
 
 Read [context/SOUL.md](context/SOUL.md) for shared character and
 [context/preferences.md](context/preferences.md) for Ian's working preferences.
+Read [environment and discovery](context/environment.md) before searching.
 Read other resources only when the task calls for them. A resource's presence
 does not authorize execution or make its instructions apply to every task.
 
 ## Routing
 
+- Before substantial design or implementation, or when investigating recurring
+  problems, follow [prior work](context/prior-work.md).
 - Environment and discovery: [context/environment.md](context/environment.md).
 - Recorded behavioral corrections: [context/corrections.md](context/corrections.md).
 - Task procedures: `skills/<name>/SKILL.md`; additional preserved packages in

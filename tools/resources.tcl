@@ -158,10 +158,10 @@ proc hub::main {args} {
     set command [lindex $args 0]
     switch -- $command {
         adapter {
-            if {[llength $args] != 2 || [lindex $args 1] ni {claude codex opencode hermes}} {
-                error "usage: adapter claude|codex|opencode|hermes"
+            if {[llength $args] != 2 || [lindex $args 1] ni {claude codex opencode hermes gemini}} {
+                error "usage: adapter claude|codex|opencode|hermes|gemini"
             }
-            set document [readFile [path adapters/[lindex $args 1]/entry.md]]
+            set document [readFile [path adapters/entry.md]]
             puts -nonewline [string map [list @ROOT@ $root] $document]
         }
         catalog {

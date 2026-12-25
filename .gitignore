@@ -1,8 +1,6 @@
 # Deny by default.
 #
-# This directory is written to by Claude Code itself, on its own schedule, and
-# new releases add new files without warning. A blocklist would leak whatever
-# arrives next. So: ignore everything, then re-admit the authored files below.
+# Keep native runtime data and local archives outside the authored collection.
 #
 # Before adding an exception, ask whether the file is something you WROTE or
 # something the tool GENERATED. Only the former belongs in version control.
@@ -13,8 +11,6 @@
 
 !.gitignore
 !CLAUDE.md
-!settings.json
-!statusline-command.sh
 
 # --- Authored behaviour -----------------------------------------------------
 
@@ -115,3 +111,12 @@ claude.md.old
 !cache/
 cache/*
 !cache/CONTEXT.md
+
+# Offline originals, local secrets and skill-manager state
+/.legacy-*/
+/skills/.*
+**/.env
+**/.env.*
+**/auth.json
+**/*.sqlite
+**/*.db

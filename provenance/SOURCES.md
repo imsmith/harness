@@ -74,3 +74,18 @@ Hermes's default vendor identity was not made the identity of every harness.
 The shared SOUL carries behavioral preferences; runtime identity stays truthful
 to the actual runtime. Native formats remain at adapter and preserved-package
 boundaries; the shared utility interface and manifests use Tcl.
+
+## December 24 reconciliation
+
+The 2026-12-24 cleanup preserved the original tracked Claude settings and
+status line under `claude/` unchanged from `afc4e33`, following the
+[earlier assessment](../memory/harness-distillation.md). The file
+`claude/skill-base.tcldata` pairs each authored skill path with its Git blob
+ID from `git ls-tree -r 3fdd151 skills`, the common Claude base. Update the
+baseline only after establishing a new shared revision. The local Claude
+placement addition was reconciled in the shared skill. The prior-work policy
+already referenced by four native entry files was retained verbatim.
+
+Original import paths describe the October layout. See the
+[recovery notes](../README.md#local-archive-and-recovery) for relocated private
+material. No private archive manifest or payload belongs in Git.

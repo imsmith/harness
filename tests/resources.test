@@ -15,9 +15,7 @@ put $fixture/library/skills/vendor/local/SKILL.md "different variant"
 file mkdir $fixture/tools $fixture/hooks $fixture/adapters
 file copy $repo/tools/resources.tcl $fixture/tools/resources.tcl
 file copy $repo/hooks/session-start-stamp.sh $fixture/hooks/session-start-stamp.sh
-foreach provider {claude codex opencode hermes} {
-    file copy $repo/adapters/$provider $fixture/adapters/$provider
-}
+file copy $repo/adapters/entry.md $fixture/adapters/entry.md
 
 test catalog-1 {variants retain distinct canonical paths} -body {
     lmap entry [hub::catalog skills] {dict get $entry path}
@@ -102,13 +100,13 @@ test cache-1 {cache is independent of cwd and partitioned by version} -body {
 
 test adapter-1 {all adapters render this collection without writing files} -body {
     set results {}
-    foreach provider {claude codex opencode hermes} {
+    foreach provider {claude codex opencode hermes gemini} {
         set text [exec [info nameofexecutable] $fixture/tools/resources.tcl adapter $provider]
         lappend results [expr {[string first "$fixture/CONTEXT.md" $text] >= 0 &&
             [string first @ROOT@ $text] < 0}]
     }
     set results
-} -result {1 1 1 1}
+} -result {1 1 1 1 1}
 
 test hook-1 {JSON adapter writes local state, including paths with spaces} -body {
     exec bash $fixture/hooks/session-start-stamp.sh codex << \
@@ -125,6 +123,38 @@ test hook-2 {malformed payload fails rather than assigning a shared cwd identity
 test cli-1 {missing arguments fail with useful usage} -body {
     exec [info nameofexecutable] $fixture/tools/resources.tcl memory record
 } -returnCodes error -match glob -result {usage: memory*}
+
+source [file join $repo tools audit.tcl]
+set ::hub::root $fixture
+
+test drift-1 {distinguish one-sided changes, divergence and absence} -body {
+    lmap pair {{a a} {b a} {a b} {b c} {missing b} {a missing}} {
+        hub::compare a {*}$pair
+    }
+} -result {identical native-at-base shared-at-base both-changed missing-shared missing-native}
+
+test drift-2 {audit native fixtures and distinguish copies from variants} -setup {
+    set home $fixture/home
+    set p skills/local/SKILL.md
+    put $fixture/provenance/claude/skill-base.tcldata [list $p [hub::blob $fixture/$p]]
+    file mkdir $home/.claude/skills/local
+    file copy $fixture/$p $home/.claude/$p
+    put $home/.claude/CLAUDE.md "$fixture/CONTEXT.md\n## CodeGraph\n"
+    put $home/.codex/AGENTS.md "$fixture/context/prior-work.md"
+    put $home/.gemini/GEMINI.md "/old/context/prior-work.md"
+    put $fixture/library/skills/other/local/SKILL.md "different variant"
+} -body {
+    set rows [hub::audit $home]
+    list [expr {{identical skills/local/SKILL.md} in $rows}] \
+         [expr {{shared-route .claude/CLAUDE.md} in $rows}] \
+         [expr {{inline-rule .claude/CLAUDE.md CodeGraph} in $rows}] \
+         [expr {{prior-work-only .codex/AGENTS.md} in $rows}] \
+         [expr {{check-path .gemini/GEMINI.md} in $rows}] \
+         [expr {{missing-native .hermes/SOUL.md} in $rows}] \
+         [expr {{missing-shared context/prior-work.md} in $rows}] \
+         [llength [lsearch -all -index 0 $rows duplicate-entry]] \
+         [llength [lsearch -all -index 0 $rows variants]]
+} -result {1 1 1 1 1 1 1 1 1}
 
 set failed $::tcltest::numTests(Failed)
 removeDirectory $fixture

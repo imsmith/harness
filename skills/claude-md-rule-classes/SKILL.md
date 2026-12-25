@@ -49,3 +49,12 @@ around a wound that had already healed.
 ```
 
 Resolve relative resource paths from this skill directory, not the process cwd.
+
+## Placement
+
+Keep unconditional rules in Claude's entry file. Put instructions triggered by
+a format, language, directory or kind of prose in a skill. Claude discovers
+installed skills automatically, so omit a skill index from its entry file.
+
+Source: Claude's local `skills/claude-md-rule-classes/SKILL.md`, Placement
+section, reconciled 2026-12-24 with the portable memory reference above.

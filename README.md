@@ -1,12 +1,69 @@
 # Shared harness working set
 
-One filesystem collection for context, memory, skills, commands, hooks, and
-tools, organized using ICM's selective context loading and explicit workflow
-contracts. Claude, Codex, OpenCode, and Hermes have inactive entry templates.
-Nothing is installed or connected to them.
+Use this repository to **author shared instructions and procedures**. Start at
+[CONTEXT.md](CONTEXT.md) for task routing. One [inactive entry template](adapters/entry.md)
+serves five harnesses. Some live instructions already refer directly to individual files here.
 
-Start at [CONTEXT.md](CONTEXT.md). The shared context is authored independently
-of any harness. The original files and import provenance remain inspectable.
+## Where to make a change
+
+| Intent | Start here |
+| --- | --- |
+| Change a shared preference or discovery rule | [context](context/) for shared policy. Check native references with the audit |
+| Change an authored procedure | [skills](skills/) under version control. Compare the native copy before merging edits. |
+| Inspect an imported package | [library](library/) and [import records](provenance/SOURCES.md). Preserve variants and attribution. |
+| Change what a particular harness actually loads | Inspect its native entry file below. Editing a template here has no effect on its own. |
+| Understand a root-level config or runtime directory | Check `git ls-files` first. The original runtime files are archived locally. |
+
+## Machine inventory on 2026-12-24
+
+| Harness | Native entry file | Observed shared instructions |
+| --- | --- | --- |
+| Claude Code | `~/.claude/CLAUDE.md` | Prior work by path, local discovery and writing rules |
+| Codex | `~/.codex/AGENTS.md` | Prior work by path, inline CodeGraph, stars and standards rules |
+| OpenCode | `~/.config/opencode/AGENTS.md` | Same four topics as Codex, plus safety rules |
+| Hermes | `~/.hermes/SOUL.md` | Prior work by path |
+| Gemini | `~/.gemini/GEMINI.md` | Inline CodeGraph, stars and standards rules. No prior-work reference. |
+
+These observations cover files on disk. Actual session loading was not tested.
+The first four point to [prior work](context/prior-work.md) in this checkout.
+Edits there can affect all four. The rest of the shared routing remains offline.
+
+## Checking drift
+
+Run `tclsh tools/audit.tcl` for a read-only comparison. It checks the five
+entry files above, eight authored Claude skills and the shared skill catalog.
+See [audit interpretation](tools/CONTEXT.md#drift-audit) for limits.
+
+The Claude checkout and this collection share an August base at `3fdd151`.
+Three authored skills still match. Four Claude files remain at that base
+while their shared versions use portable references or shared memory.
+Both sides changed [rule placement](skills/claude-md-rule-classes/SKILL.md).
+The shared version incorporates Claude's conditional placement guidance
+and retains the portable memory path. The audit still reports both changed
+because their text differs.
+
+## Local archive and recovery
+
+The [October import](provenance/SOURCES.md) retained its source files. On
+December 24, 134 original files and directories were moved under
+`.legacy-20261224/files/`, preserving their relative paths. This includes the
+old native settings, runtime state and extra skill trees. All 94 extra skill
+entry files matched their library copies. The catalog now lists 139 entries,
+including nine names with [distinct variants](provenance/skill-variants.md).
+Package assets were preserved without assuming equivalence.
+
+**Keep the archive private.** It contains credentials and session data. Its
+parent is owner-only and Git ignores it. To recover an item, read the local
+`.legacy-20261224/paths.tcldata` as one Tcl list per line. Each line names
+one original path relative to this root. Move the corresponding item from
+the archive back only if the destination is vacant. Restoring skill trees
+will reintroduce duplicate catalog entries. The archive is on the same disk
+and does not provide an independent backup.
+
+The separate `hermes-agent/` repository and project-local `.claude/` stayed
+in place. The archive occupies about 3.5 GiB and Hermes about 3.7 GiB.
+Use Git to transfer the authored collection. Copying the entire directory
+would also transfer private data.
 
 ## Resource organization
 
@@ -60,7 +117,10 @@ plugin caches were copied into `cache/legacy-consolidated/v1/`. The legacy
 namespace preserves ambiguous producer ownership rather than guessing. New
 producers use their own names and format versions. Source files were not moved
 or altered. Cache payloads and native memory are local copies and do not travel
-with a Git clone; [import manifests](provenance/SOURCES.md) record their origins.
+with a Git clone. Both snapshot directories were present in the original
+`~/config/t3/worktrees/harness/t3-b63dc8c3` worktree and absent from the main
+checkout at inspection. Check them before retiring that worktree.
+[Import manifests](provenance/SOURCES.md) record their origins.
 
 ## Compatibility boundaries
 

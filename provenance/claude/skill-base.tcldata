@@ -1,0 +1,8 @@
+skills/agent-execution-broker/SKILL.md 9e4e53bbef58de41c7365ef05e8a56e933a13963
+skills/claude-md-rule-classes/SKILL.md 5d47237d897ef445da284ff2489c858742bd48dd
+skills/copy-iteration-style/SKILL.md 5dc9d35663309db8d4cd341e76c90dc875703059
+skills/credentials-broker/SKILL.md ddb6fb809c6d1438784247eb322f2b9e34b2bda4
+skills/cross-session-memory/SKILL.md 690ae282cec3bf880b22b88327f85c9086b4c03f
+skills/toolchain-isolation/SKILL.md 72129a33263c5cd17a81dedf4934fa8e690c7baf
+skills/upstream-spec-validation/SKILL.md c4177c7715fd026e58a600c0e054411eab37026c
+skills/verifying-specs-before-handoff/SKILL.md ace79b8f49a94454a0bd725bd2a42fdbc0a126dc

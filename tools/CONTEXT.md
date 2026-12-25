@@ -17,7 +17,7 @@ Run it with `tclsh`; all paths resolve from the collection, not the caller's cwd
   `state/sessions/`; `compact` preserves the original stamp.
 - `cache path PRODUCER VERSION`: create/return a disposable namespace beneath
   `cache/`. This never relocates existing external caches.
-- `adapter claude|codex|opencode|hermes`: render an inactive entry document on
+- `adapter claude|codex|opencode|hermes|gemini`: render an inactive entry document on
   stdout using this collection's absolute path. No configuration is written.
 
 - `icm.tcl stamp DESTINATION [STAGE ...]`: create a project area with the
@@ -45,3 +45,22 @@ memory or context is a separate editing task, not an automatic writeback.
 Errors exit nonzero. Runtime records and caches are ignored by Git. Nothing
 executes files discovered in the catalog. Native model tool registration remains
 a responsibility of the eventual harness, not of this file collection.
+
+## Drift audit
+
+Run `tclsh tools/audit.tcl` with Tcl 8.6 and Git. It emits a Tcl list per
+finding. It reads the five native Markdown entry files in the README, selected
+Claude skill entry files and local resources. It prints paths and classifications
+only. It never runs a skill or writes settings. Findings are informational.
+
+- `shared-route`, `prior-work-only`, `check-path` and `no-route` describe literal
+  path matches. Relative links or references to another checkout need inspection.
+  `inline-rule` identifies a repeated heading. Neither proves instruction loading
+  or semantic agreement.
+- `missing-shared` and `missing-native` identify absent required context,
+  template, native entry or paired skill files. `unbaselined` flags additional
+  authored skill paths for review.
+- `identical`, `native-at-base`, `shared-at-base` and `both-changed` compare Git
+  blob IDs against the recorded common ancestor. Divergence can be intentional.
+- `duplicate-entry` and `variants` compare visible SKILL.md files with the same
+  parent directory name. Neither classification covers supporting assets.
