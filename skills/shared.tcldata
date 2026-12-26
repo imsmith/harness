@@ -1,0 +1,12 @@
+instruction-maintenance {Place a fact, preference or correction in the right scope}
+copy-iteration-style {Draft or revise persuasive copy}
+cross-session-memory {Recover prior work or record a handoff}
+toolchain-isolation {Select a project build environment or install dependencies}
+upstream-spec-validation {Check conformance against an upstream specification}
+verifying-specs-before-handoff {Test a specification or implementation brief before transfer}
+code-review {Review a change or evaluate reviewer feedback}
+debugging {Reproduce and isolate a failure}
+verification {Check a completed change against its acceptance criteria}
+planning {Resolve uncertainty and plan delivery}
+codebase-assessment {Map a repository and assess operational risk}
+research {Investigate a question and reconcile conflicting evidence}

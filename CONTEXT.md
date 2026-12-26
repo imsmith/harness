@@ -1,7 +1,7 @@
 # Shared harness resources
 
-This is an offline working file set. Nothing here installs, connects, or
-reconfigures Claude, Codex, OpenCode, Hermes, or another running harness.
+The five native entry files route here. Reading these instructions never
+authorizes changes to live settings.
 Paths in this document are relative to this directory.
 
 ## Entry
@@ -9,6 +9,7 @@ Paths in this document are relative to this directory.
 Read [context/SOUL.md](context/SOUL.md) for shared character and
 [context/preferences.md](context/preferences.md) for Ian's working preferences.
 Read [environment and discovery](context/environment.md) before searching.
+Check [recorded corrections](context/corrections.md) for relevant incidents.
 Read other resources only when the task calls for them. A resource's presence
 does not authorize execution or make its instructions apply to every task.
 
@@ -18,9 +19,12 @@ does not authorize execution or make its instructions apply to every task.
   problems, follow [prior work](context/prior-work.md).
 - Environment and discovery: [context/environment.md](context/environment.md).
 - Recorded behavioral corrections: [context/corrections.md](context/corrections.md).
-- Task procedures: `skills/<name>/SKILL.md`; additional preserved packages in
-  `library/skills/` and `library/extensions/`. Use the resource catalog to discover
-  exact paths, then read only the relevant entrypoint and supporting files.
+- Task procedures appear in [the shared index](skills/shared.tcldata).
+  Run `./harness skills` from this directory and read the matching
+  `skills/<name>/SKILL.md`. Use the full library only for explicit lookup.
+- For local JSON configuration review use `./harness config inventory FILE`,
+  `./harness config compare LEFT RIGHT` or `./harness config conflicts LEFT RIGHT`.
+  Keep private values out of prompts. Review key names before sharing.
 - Explicit user workflows: [commands/CONTEXT.md](commands/CONTEXT.md).
 - Role definitions: `agents/`; load only the selected role.
 - Executable utilities: [tools/CONTEXT.md](tools/CONTEXT.md).

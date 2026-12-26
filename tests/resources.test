@@ -156,6 +156,71 @@ test drift-2 {audit native fixtures and distinguish copies from variants} -setup
          [llength [lsearch -all -index 0 $rows variants]]
 } -result {1 1 1 1 1 1 1 1 1}
 
+set sandbox [makeDirectory {managed entries}]
+set fakeHome [file join $sandbox home]
+foreach p {harness tools/harness.tcl tools/resources.tcl adapters/entry.md CONTEXT.md context skills} {
+    file mkdir [file dirname $sandbox/$p]
+    file copy $repo/$p $sandbox/$p
+}
+foreach p {.claude/CLAUDE.md .codex/AGENTS.md .config/opencode/AGENTS.md .hermes/SOUL.md .gemini/GEMINI.md} {
+    put $fakeHome/$p "Native Ω $p"
+}
+proc fixtureCli {args} {
+    global fakeHome sandbox
+    exec env HOME=$fakeHome [info nameofexecutable] $sandbox/harness {*}$args
+}
+test shared-1 {only curated skills are routed} -body {
+    list [llength [split [fixtureCli skills] \n]] [catch {fixtureCli skill credentials-broker}] [catch {fixtureCli skill ../bad}]
+} -result {12 1 1}
+test shared-2 {sync is a dry run by default} -body {
+    fixtureCli sync
+    list [file exists $sandbox/state/backups] [catch {fixtureCli validate}]
+} -result {0 1}
+test shared-3 {backup, apply, validate, rerun without changes and undo} -body {
+    set result [fixtureCli sync --apply]
+    regexp {restore ([0-9]+-[0-9]+)} $result -> batch
+    fixtureCli validate
+    set before [hub::readFile $sandbox/state/backups/$batch/claude.before]
+    set clean [string match {*0 pending changes} [fixtureCli sync --apply]]
+    fixtureCli restore $batch --apply
+    list $clean [expr {$before eq [hub::readFile $fakeHome/.claude/CLAUDE.md]}] $before
+} -result {1 1 {Native Ω .claude/CLAUDE.md}}
+test shared-4 {malformed last entry prevents any writes} -body {
+    put $fakeHome/.gemini/GEMINI.md {<!-- harness:shared:begin -->}
+    list [catch {fixtureCli sync --apply}] [hub::readFile $fakeHome/.claude/CLAUDE.md]
+} -result {1 {Native Ω .claude/CLAUDE.md}}
+test shared-5 {restore refuses intervening native changes} -body {
+    put $fakeHome/.gemini/GEMINI.md "original"
+    regexp {restore ([0-9]+-[0-9]+)} [fixtureCli sync --apply] -> batch
+    put $fakeHome/.gemini/GEMINI.md "later"
+    list [catch {fixtureCli restore $batch --apply}] [hub::readFile $fakeHome/.gemini/GEMINI.md]
+} -result {1 later}
+test shared-6 {a native file link is never replaced} -body {
+    file rename $fakeHome/.gemini/GEMINI.md $sandbox/real
+    file link -symbolic $fakeHome/.gemini/GEMINI.md $sandbox/real
+    list [catch {fixtureCli sync --apply}] [file type $fakeHome/.gemini/GEMINI.md]
+} -result {1 link}
+
+testConstraint localRuntime [file isdirectory [file normalize ~/github/llmagent/_build/test/lib/LLMAgent/ebin]]
+test config-1 {read-only Comn and LLMAgent comparison keeps values private} -constraints localRuntime -body {
+    set left "$sandbox/left draft.json"
+    set right "$sandbox/right.json"
+    set a {{"nested":{"key":"private-value"},"old":true}}
+    set b {{"nested":{"key":"new-value"},"new":true}}
+    put $left $a
+    put $right $b
+    set inventory [exec $repo/harness config inventory $left]
+    set rows [exec $repo/harness config compare $left $right]
+    set conflicts [exec $repo/harness config conflicts $left $right]
+    list [string match {*nested*key*present*} $inventory] \
+        [string match {*changed*right_only*left_only*} $rows] \
+        [string match {*nested*key*changed*} $conflicts] \
+        [regexp {private-value|new-value} "$inventory$rows$conflicts"] \
+        [expr {[hub::readFile $left] eq $a && [hub::readFile $right] eq $b}]
+} -result {1 1 1 0 1}
+
+removeDirectory $sandbox
+
 set failed $::tcltest::numTests(Failed)
 removeDirectory $fixture
 cleanupTests

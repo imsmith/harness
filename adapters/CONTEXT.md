@@ -1,17 +1,37 @@
-# Inactive harness adapters
+# Shared entry adapters
 
-These are reference entrypoints for a working file set. No installer, symlink
-manager, live configuration writer, or cache relocation command is provided.
+Each adapter maps a native Markdown path to one [entry template](entry.md).
+The managed section points to the same context, shared procedures and CLI.
+The native files remain the authority for host-specific permissions and
+behavior. A pre-existing rule can still conflict with shared guidance.
+Report such conflicts before changing either rule.
 
-`tclsh tools/resources.tcl adapter NAME` prints an entry document with absolute
-paths to this checkout. It does not save the document anywhere. Names are
-`claude`, `codex`, `opencode`, `hermes`, and `gemini`. `@ROOT@` in the shared template is
-replaced by the collection root when rendered.
+## Preview and synchronization
 
-All five entrypoints route to the same context and resource catalog. They
-expose skills, commands, hooks, and tools through file reading and shell
-execution where permitted. Native discovery and event registration are separate
-capabilities; reference routing alone does not establish native support.
+Run `./harness preview HOST` to see the managed section. The host names
+are `claude`, `codex`, `opencode`, `hermes` and `gemini`.
+Use `./harness diff` to inspect pending changes, then `./harness sync`
+for a dry run. The CLI uses the default paths listed in the [README](../README.md).
+Check for alternate profiles and environment overrides separately.
+
+`./harness sync --apply` preflights all five existing entry files.
+It rejects missing entries, final symlinks, multiple hard links and
+ambiguous block markers. Parent directory links are supported. Put
+native edits outside the markers. The entire managed section is replaced
+on sync. No other settings, plugins, caches or credentials are installed.
+
+## Restore
+
+Changed entries have before and after copies under a private, Git-ignored
+`state/backups/BATCH/` directory. The update uses a temporary file in
+each destination directory, preserves permission bits and checks for
+concurrent edits. Each rename is atomic. The batch is not a filesystem
+transaction. Pause other writers while syncing.
+
+Preview with `./harness restore BATCH`. Apply with
+`./harness restore BATCH --apply`. Restore skips unchanged originals,
+refuses later edits and saves a new backup of the replaced versions.
+Keep these local backups private. They share the disk with the originals.
 
 ## Native boundaries
 
@@ -41,4 +61,4 @@ memory stores remain owned by their harness until a separate integration task.
 - [Hermes skills](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills).
 
 References describe native conventions, not a claim of end-to-end validation
-against any running harness. This collection is intentionally disconnected.
+against any running harness. See the README for the local loading checks.

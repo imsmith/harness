@@ -1,12 +1,48 @@
 # Shared harness working set
 
-Use this repository to **author shared instructions and procedures**. Start at
-[CONTEXT.md](CONTEXT.md) for task routing. One [inactive entry template](adapters/entry.md)
-serves five harnesses. Some live instructions already refer directly to individual files here.
+Use this checkout to manage one [shared context](CONTEXT.md) and
+[12 task procedures](skills/shared.tcldata) for five harnesses.
 
-Browse the [numbered skill guide](SKILLS.md) by category or name. It includes package requirements and links to each variant.
+## Daily use
 
-See [skill recommendations](memory/skill-recommendations.md) for the proposed consolidation and [discoverable operations](memory/discoverable-operations.md) for the capabilities a shared runtime should expose. The [implementation map](memory/operation-implementation-map.md) distinguishes current Comn and LLMAgent capabilities from proposed work.
+```bash
+cd ~/config/harness
+./harness status
+./harness skills
+./harness skill debugging
+./harness validate
+./harness preview codex
+./harness diff
+./harness sync
+```
+
+Edit [preferences](context/preferences.md), [environment rules](context/environment.md)
+or the appropriate procedure once. Clients read those files by path. Open a
+fresh session to pick up changes. Only changes to the [entry template](adapters/entry.md)
+or checkout path require another sync. Review the diff first. Plain sync
+previews changes. Use `./harness sync --apply` only for an authorized update.
+The command prints a private backup path and a guarded restore command.
+See the [adapter contract](adapters/CONTEXT.md) for limits and recovery.
+
+## Compare JSON configurations
+
+```bash
+./harness config inventory left.json
+./harness config compare left.json right.json
+./harness config conflicts left.json right.json
+```
+
+Use two versions of the same schema. Comn reads local files and LLMAgent
+dispatches the comparison under an explicit policy. Output contains key
+paths and statuses. Key names may be sensitive. This command never merges
+settings. See [dependencies and limits](tools/CONTEXT.md#configuration-review).
+
+## Design and provenance
+
+The [numbered skill guide](SKILLS.md) preserves the import snapshot.
+The [recommendations](memory/skill-recommendations.md) explain how the
+shared set was chosen. See [discoverable operations](memory/discoverable-operations.md)
+and the [implementation map](memory/operation-implementation-map.md) for the runtime work.
 
 The [architecture gap review](memory/harness-gap-review.md) traces a job across clients, delegation, interruption and recovery.
 The [scheduling and policy review](memory/scheduling-and-policy.md) covers alternative plans, resource reservations and policy set operations.
@@ -23,19 +59,22 @@ The [OTP coordination inventory](memory/otp-coordination.md) maps BEAM facilitie
 | Change what a particular harness actually loads | Inspect its native entry file below. Editing a template here has no effect on its own. |
 | Understand a root-level config or runtime directory | Check `git ls-files` first. The original runtime files are archived locally. |
 
-## Machine inventory on 2026-12-24
+## Active entry files
 
-| Harness | Native entry file | Observed shared instructions |
+| Harness | Native entry | Local verification |
 | --- | --- | --- |
-| Claude Code | `~/.claude/CLAUDE.md` | Prior work by path, local discovery and writing rules |
-| Codex | `~/.codex/AGENTS.md` | Prior work by path, inline CodeGraph, stars and standards rules |
-| OpenCode | `~/.config/opencode/AGENTS.md` | Same four topics as Codex, plus safety rules |
-| Hermes | `~/.hermes/SOUL.md` | Prior work by path |
-| Gemini | `~/.gemini/GEMINI.md` | Inline CodeGraph, stars and standards rules. No prior-work reference. |
+| Claude Code | `~/.claude/CLAUDE.md` | Read on CLI startup |
+| Codex | `~/.codex/AGENTS.md` | Read on CLI startup and visible in T3 instructions |
+| OpenCode | `~/.config/opencode/AGENTS.md` | Read by `~/.opencode/bin/opencode` |
+| Hermes | `~/.hermes/SOUL.md` | Read by offline prompt-size inspection |
+| Gemini | `~/.gemini/GEMINI.md` | Read on CLI startup |
 
-These observations cover files on disk. Actual session loading was not tested.
-The first four point to [prior work](context/prior-work.md) in this checkout.
-Edits there can affect all four. The rest of the shared routing remains offline.
+On 2026-12-25 the five entries received a shared routing section while
+preserving all previous text. Local checks watched the bound entry files
+for access under isolated homes without network access. This tests native
+file loading. Model compliance and tool availability vary by session.
+The system OpenCode launcher was a postinstall placeholder on this machine.
+Use the working executable in the table.
 
 ## Checking drift
 
@@ -57,7 +96,7 @@ The [October import](provenance/SOURCES.md) retained its source files. On
 December 24, 134 original files and directories were moved under
 `.legacy-20261224/files/`, preserving their relative paths. This includes the
 old native settings, runtime state and extra skill trees. All 94 extra skill
-entry files matched their library copies. The catalog now lists 139 entries,
+entry files matched their library copies. The import catalog then listed 139 entries,
 including nine names with [distinct variants](provenance/skill-variants.md).
 Package assets were preserved without assuming equivalence.
 
@@ -86,7 +125,7 @@ would also transfer private data.
   executable utilities, and role definitions.
 - `memory/`: curated notes plus private native snapshots and new shared records.
 - `workspaces/`: ICM workflows with separate, Git-ignored run artifacts.
-- `adapters/`: reference entrypoints; rendering one prints text only.
+- `adapters/`: shared entry template and activation contract.
 - `cache/`: one disposable root with producer/version namespaces.
 - `state/`: local session bookkeeping, separate from memory and caches.
 - `provenance/`: original context, source inventory, checksums, and import notes.
@@ -106,8 +145,8 @@ tclsh tools/resources.tcl adapter codex
 
 The interface also records memory, starts session bookkeeping, and allocates
 cache namespaces. Read [the tool contract](tools/CONTEXT.md) for those operations.
-Every mutation remains inside this collection. There is no install, activate,
-link, or external cache migration operation.
+The low-level resource commands stay inside this collection. Only the
+explicit sync and restore commands above write native entries.
 
 ## What was consolidated
 

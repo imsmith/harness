@@ -64,3 +64,21 @@ only. It never runs a skill or writes settings. Findings are informational.
   blob IDs against the recorded common ancestor. Divergence can be intentional.
 - `duplicate-entry` and `variants` compare visible SKILL.md files with the same
   parent directory name. Neither classification covers supporting assets.
+
+## Configuration review
+
+The repository-root `harness` executable uses Tcl 8.6. Its diff command
+requires a unified diff implementation. The optional config subcommands
+use [the local Elixir bridge](config-review.exs) with Comn.Repo.File and
+LLMAgent.Tools.ConfigJSON. They need a trusted LLMAgent checkout with
+compiled test dependencies at `~/github/llmagent` or `LLMAGENT_ROOT`.
+The runner uses Elixir from PATH or the machine's asdf installation
+of Elixir 1.20.4 and Erlang 29.1.2. It starts a private Discovery registry
+without the application, a model session or a mission ledger.
+
+Use regular local JSON object files up to 64 KiB each and at most 32
+levels deep. Duplicate keys fail. Arrays compare as ordered units.
+Inventory returns leaf paths. Compare includes equal, changed and
+one-sided keys. Conflicts shows only differing shared settings. Treat
+key names as potentially sensitive. Use trusted files in stable directories.
+The CLI cannot infer equivalent settings across unrelated schemas.

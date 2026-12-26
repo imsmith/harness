@@ -1,9 +1,12 @@
 # Skill field guide
 
+For everyday use, see [12 shared procedures](skills/shared.tcldata) or run
+`./harness skills`. The numbered list below preserves the original IDs.
+
 **130 distinct names · 139 catalog entries · 6 additional OpenClaw variants**
 
 Snapshot of the shared collection at `5e65c1a`, December 24, 2026. Numbers 1–139
-follow `tclsh tools/resources.tcl catalog skills` in order. Numbers 140–145
+follow the catalog order at that revision. Numbers 140–145
 are tracked inside a hidden plugin directory that the catalog skips. This guide
 covers packages under `skills/` and `library/`. Private backups, historical
 snapshots, separate repositories and live-only installations are outside its scope.

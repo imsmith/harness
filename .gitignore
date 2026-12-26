@@ -121,3 +121,6 @@ cache/*
 **/auth.json
 **/*.sqlite
 **/*.db
+
+!harness
+!tools/config-review.exs

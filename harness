@@ -1,0 +1,8 @@
+#!/usr/bin/env tclsh
+source [file join [file dirname [file normalize [info script]]] tools harness.tcl]
+try {
+    hub::cli [file normalize ~] {*}$argv
+} on error {message} {
+    puts stderr "harness: $message"
+    exit 1
+}
