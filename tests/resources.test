@@ -219,6 +219,32 @@ test config-1 {read-only Comn and LLMAgent comparison keeps values private} -con
         [expr {[hub::readFile $left] eq $a && [hub::readFile $right] eq $b}]
 } -result {1 1 1 0 1}
 
+test mission-1 {separate worker and reader, fixture-only inputs, altered evidence refused} -constraints localRuntime -setup {
+    source $repo/tools/harness.tcl
+    lassign [hub::beam] base runtime
+    set id 0123456789abcdef01234567
+    set folder $sandbox/state/jobs/$id
+    file mkdir $folder $sandbox/provenance/claude
+    file copy $repo/tools/audit.tcl $repo/tools/mission.exs $sandbox/tools
+    file copy $repo/provenance/claude/skill-base.tcldata $sandbox/provenance/claude
+    set nativeHome [makeDirectory {worker home}]
+    foreach p {.claude/CLAUDE.md .codex/AGENTS.md .config/opencode/AGENTS.md .hermes/SOUL.md .gemini/GEMINI.md} {
+        put $nativeHome/$p original
+    }
+    set cwd [pwd]
+    cd $sandbox
+} -body {
+    exec env HOME=$nativeHome {*}$runtime tools/mission.exs $base $sandbox start $id
+    set status [exec ./harness job status $id]
+    set report [exec ./harness job results $id]
+    put $folder/report.txt changed
+    list $status [string match {*5 pending changes*} $report] \
+        [catch {exec ./harness job results $id}] [catch {exec ./harness job status ../outside}]
+} -cleanup {
+    cd $cwd
+    removeDirectory $nativeHome
+} -result {{0123456789abcdef01234567 audit accepted} 1 1 1}
+
 removeDirectory $sandbox
 
 set failed $::tcltest::numTests(Failed)

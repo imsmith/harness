@@ -96,9 +96,10 @@ proc hub::applyPlans {plans} {
 proc hub::cli {home {command status} args} {
     variable targets
     variable root
-    set usage {./harness status | skills | skill NAME | validate | preview HOST | diff | sync [--apply] | restore BATCH [--apply] | config inventory FILE | config compare LEFT RIGHT | config conflicts LEFT RIGHT}
+    set usage {./harness status | skills | skill NAME | validate | preview HOST | diff | sync [--apply] | restore BATCH [--apply] | jobs | job submit audit | job status ID | job results ID | config inventory FILE | config compare LEFT RIGHT | config conflicts LEFT RIGHT}
     switch -- $command {
         help - --help {puts $usage; return}
+        jobs - job {return [mission $command {*}$args]}
         config {return [configReview {*}$args]}
         skills {
             if {[llength $args]} {error $usage}
@@ -164,6 +165,16 @@ proc hub::configReview {action args} {
           ($action in {compare conflicts} && [llength $args] == 2))} {
         error "use config inventory FILE or config compare|conflicts LEFT RIGHT"
     }
+    set files {}
+    foreach f $args {
+        if {[file type $f] ne "file" || [file size $f] > 65536} {error "expected a regular file of at most 64 KiB"}
+        lappend files [file normalize $f]
+    }
+    lassign [beam] base runtime
+    puts [exec {*}$runtime -r $base/lib/tools/config_json.ex [path tools/config-review.exs] $action {*}$files 2>@stderr]
+}
+
+proc hub::beam {} {
     set base [file normalize ~/github/llmagent]
     if {[info exists ::env(LLMAGENT_ROOT)]} {set base [file normalize $::env(LLMAGENT_ROOT)]}
     set runtime [auto_execok elixir]
@@ -171,12 +182,37 @@ proc hub::configReview {action args} {
         set runtime [file normalize ~/.asdf/installs/elixir/1.20.4-otp-29/bin/elixir]
         set ::env(PATH) "[file normalize ~/.asdf/installs/erlang/29.1.2/bin]:$::env(PATH)"
     }
-    set files {}
-    foreach f $args {
-        if {[file type $f] ne "file" || [file size $f] > 65536} {error "expected a regular file of at most 64 KiB"}
-        lappend files [file normalize $f]
-    }
     set build $base/_build/test/lib
     if {![file isdirectory $build/LLMAgent/ebin]} {error "LLMAgent needs a compiled test build under $base"}
-    puts [exec {*}$runtime --erl {+S 2} -pa $build/*/ebin -r $base/lib/tools/config_json.ex [path tools/config-review.exs] $action {*}$files 2>@stderr]
+    return [list $base [list {*}$runtime --erl {+S 2} -pa $build/*/ebin]]
+}
+
+proc hub::mission {command args} {
+    variable root
+    set dir [path state/jobs]
+    lassign [beam] base runtime
+    set bridge [list {*}$runtime [path tools/mission.exs] $base $root]
+    if {$command eq "jobs" && ![llength $args]} {
+        puts [exec {*}$bridge list 2>@stderr]
+        return
+    }
+    lassign $args op id
+    if {$command ne "job" || [llength $args]!=2} {error "see ./harness help"}
+    if {$op eq "submit" && $id eq "audit"} {
+        set rng [open /dev/urandom rb]
+        try {set id [binary encode hex [read $rng 12]]} finally {close $rng}
+        file mkdir $dir
+        file attributes $dir -permissions 0700
+        if {[file exists $dir/$id]} {error "job ID collision"}
+        file mkdir $dir/$id
+        file attributes $dir/$id -permissions 0700
+        exec systemd-run --user --quiet --collect --unit=harness-$id \
+            --working-directory=$root --property=UMask=0077 --property=RuntimeMaxSec=120 \
+            --setenv=PATH=$::env(PATH) -- {*}$bridge start $id
+        puts $id
+        return
+    }
+    if {$op ni {status results} || ![regexp {^[0-9a-f]{24}$} $id] ||
+        ![file isdirectory [path state/jobs/$id]]} {error "expected submit audit, status ID or results ID"}
+    puts [exec {*}$bridge $op $id]
 }

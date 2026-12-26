@@ -24,6 +24,20 @@ previews changes. Use `./harness sync --apply` only for an authorized update.
 The command prints a private backup path and a guarded restore command.
 See the [adapter contract](adapters/CONTEXT.md) for limits and recovery.
 
+## Run a background audit
+
+```bash
+./harness job submit audit
+./harness jobs
+./harness job status ID
+./harness job results ID
+```
+
+Use the printed ID in any later shell on this machine. The audit runs
+under the systemd user manager and records its report in a private job
+directory. See the [walkthrough and integration review](memory/operational-readiness.md)
+for prerequisites, interruption handling and limits.
+
 ## Compare JSON configurations
 
 ```bash
