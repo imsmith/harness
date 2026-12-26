@@ -2,6 +2,12 @@
 
 Design recommendation for Comn and LLMAgent · 24 December 2026 · Proposed contracts
 
+**Local implementation, 25 December 2026.** The [operator guide](../tools/CONTEXT.md#discoverable-operations)
+covers the runnable discovery subset. Start with `./harness look`, inspect
+Comn with `./harness recon comn` and try `./harness choices README.md`.
+Provider substitution is exercised on scoped file reads. Job inspection
+covers the local audit worker. The remaining domain examples are design targets.
+
 See the [implementation map](operation-implementation-map.md) for current coverage, tests and remaining work.
 
 **A person, a program and an agent should be able to ask the same question. Given this object, this identity, this purpose and these constraints, what can I do here, what will change, and how will I know it worked?**

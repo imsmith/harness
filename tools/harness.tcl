@@ -96,9 +96,25 @@ proc hub::applyPlans {plans} {
 proc hub::cli {home {command status} args} {
     variable targets
     variable root
-    set usage {./harness status | skills | skill NAME | validate | preview HOST | diff | sync [--apply] | restore BATCH [--apply] | jobs | job submit audit | job status ID | job results ID | config inventory FILE | config compare LEFT RIGHT | config conflicts LEFT RIGHT}
+    set usage {./harness status | skills | skill NAME | validate | preview HOST | diff | sync [--apply] | restore BATCH [--apply] | look|recon|choices [TARGET ...] | act ACTION TARGET ... (options --goal TEXT --provider ID --require GUARANTEE --json) | jobs | job submit audit | job status ID | job results ID | config inventory FILE | config compare LEFT RIGHT | config conflicts LEFT RIGHT}
     switch -- $command {
-        help - --help {puts $usage; return}
+        help - --help {
+            puts $usage
+            puts {Targets: FILE, LEFT RIGHT, entries, jobs, job:ID. Omit the target for the LLMAgent inventory or use comn for module descriptions.}
+            puts {Try ./harness look --goal agent or ./harness choices README.md --require sha256}
+            return
+        }
+        look - recon - choices - act {
+            lassign [beam] base runtime
+            # Tcl exec interprets pipes and redirections even after --.
+            set encoded [lmap arg $args {binary encode hex [encoding convertto utf-8 $arg]}]
+            try {
+                exec {*}$runtime -r $base/lib/tools/config_json.ex [path tools/operations.exs] $base $command {*}$encoded >@stdout 2>@stderr
+            } trap CHILDSTATUS {message options} {
+                exit [lindex [dict get $options -errorcode] 2]
+            }
+            return
+        }
         jobs - job {return [mission $command {*}$args]}
         config {return [configReview {*}$args]}
         skills {

@@ -1,18 +1,10 @@
 # A single read-only mission. No provider credentials or LLMAgent application startup.
 [base, root, operation | ids] = System.argv()
-Code.compiler_options(ignore_module_conflict: true)
-
-sources =
-  ~w(mission_scheduler/contract mission_scheduler/recovery mission_scheduler/mnesia mission_scheduler)
-
-{:ok, _, _} =
-  Kernel.ParallelCompiler.compile(Enum.map(sources, &Path.join(base, "lib/llmagent/#{&1}.ex")),
-    return_diagnostics: true
-  )
+Code.require_file("job_query.exs", __DIR__)
+HarnessJobQuery.load_scheduler(base)
 
 defmodule HarnessAudit do
-  @behaviour LLMAgent.Tool.Kinds.Query
-  alias LLMAgent.{MissionScheduler, Tool.Policy, Tools.Discovery, ToolAd}
+  alias LLMAgent.{MissionScheduler, Tool.Policy, Tools.Discovery}
   @coord "resource.harness.entries"
   @net """
   cpn-spec 1.0
@@ -25,34 +17,13 @@ defmodule HarnessAudit do
   }
   """
 
-  defp ad do
-    ToolAd.new(%{
-      id: "local.harness.audit",
-      coordinate: @coord,
-      kinds: [:query],
-      operational: %{closed: true, actions: %{"audit" => %{kind: :query}}},
-      binding: {:module, __MODULE__},
-      fidelity: :authoritative,
-      lease: :permanent,
-      constraint: %{idempotency: %{"audit" => :idempotent}, blast_radius: %{"audit" => :none}},
-      affordance: %{declared: [], learned: [], open: false},
-      provenance: %{
-        source: "local.harness",
-        produced_at: ~U[2026-12-25 00:00:00Z],
-        based_on: [],
-        signature: nil
-      },
-      meta: %{require_registration: true}
-    })
-  end
-
   defp order(id) do
     step = %{
       "coordinate" => @coord,
       "kind" => "query",
       "action" => "audit",
       "args" => %{},
-      "pin" => ad().id
+      "pin" => HarnessEntries.ad().id
     }
 
     plan = %{"net" => @net, "revision" => "1", "steps" => %{"inspect" => step}}
@@ -82,13 +53,6 @@ defmodule HarnessAudit do
     }
   end
 
-  @impl true
-  def query("audit", args) when args == %{} do
-    {summary, 0} = System.cmd("tclsh", ["harness", "status"])
-    {details, 0} = System.cmd("tclsh", ["tools/audit.tcl"])
-    {:ok, summary <> "\n" <> details, %{}}
-  end
-
   defp digest(bytes), do: Base.encode16(:crypto.hash(:sha256, bytes))
 
   def start(dir, id) do
@@ -97,7 +61,7 @@ defmodule HarnessAudit do
     LLMAgent.Tool.Bindings.init_registry()
     LLMAgent.Tool.Kinds.init_registry()
     {:ok, _} = Discovery.start_link(consume_announcements: false)
-    tool = ad()
+    tool = HarnessEntries.ad()
     :ok = Discovery.register(tool)
 
     host = %{
@@ -143,10 +107,10 @@ defmodule HarnessAudit do
         event = List.last(job["record"]["events"])
 
         if op == "results" do
-          unless event["state"] == "accepted", do: fail("report unavailable")
-          bytes = File.read!(Path.join(dir, "report.txt"))
-          unless digest(bytes) == event["evidence"], do: fail("report changed")
-          IO.write(bytes)
+          case HarnessJobQuery.report(dir, event) do
+            {:ok, bytes} -> IO.write(bytes)
+            {:error, message} -> fail(message)
+          end
         else
           IO.puts("#{id} audit #{state(id, event["state"])}")
         end

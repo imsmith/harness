@@ -65,6 +65,63 @@ only. It never runs a skill or writes settings. Findings are informational.
 - `duplicate-entry` and `variants` compare visible SKILL.md files with the same
   parent directory name. Neither classification covers supporting assets.
 
+## Discoverable operations
+
+The [operation bridge](operations.exs) uses the same local runtime as
+[configuration review](#configuration-review). Use an LLMAgent checkout
+with `ConfigJSON.validate_document/1`. The bridge loads that provider and
+the current dispatcher source on top of the test build. It starts a private
+Discovery process without remote announcements. No model or network is needed.
+The five clients reach the same CLI through the shared context and their own
+shell permissions.
+
+| Command | Meaning |
+| --- | --- |
+| `look` | List advertised actions, providers, effects and reasons for exclusion. |
+| `recon` | Include the declared contract, provenance source, intended uses and resource observations. A null version means unspecified. |
+| `choices TARGET` | Return only eligible operations for the local user. No eligible provider exits nonzero with reasons. |
+| `act ACTION TARGET` | Reinspect, select the first eligible provider in Discovery rank order and dispatch that exact Ad under the local read-only policy. |
+
+Append `--json` for an array of discovery rows or a result object.
+Operation failures exit nonzero. Check exit status before decoding stdout.
+Use `--goal TEXT` to match an exact action name first, otherwise a substring
+of a coordinate, action or provider intent. Provider intent can cover multiple
+actions. Use `--provider ID` to pin one provider. Repeat `--require NAME` for
+all required advertised properties, e.g. `--require idempotent --require sha256`.
+Unknown properties cannot qualify. Each invocation takes a new snapshot.
+A prior observation never grants execution authority or pins a later revision.
+
+| Target | What the caller can inspect or do |
+| --- | --- |
+| Omitted | Browse LLMAgent built-ins in scoped file mode plus the local configuration, audit and job providers. A declaration gives no proof that its backing service is running. |
+| `comn` | Inspect Comn.Discovery module descriptions and callback choices. Filter by module with `--provider Comn.Repo.File`. This view is descriptive only. |
+| `FILE` | Read regular UTF-8 text up to 1 MiB with either scoped reader. Both check the revision observed during this call. Inventory a valid JSON object up to 64 KiB. |
+| `LEFT RIGHT` | Compare or find conflicts in two valid JSON objects of the same schema. The caller checks schema compatibility. |
+| `entries` | Audit shared entries and skill drift in the foreground. No job or saved report is created. |
+| `jobs` | List local audit jobs and worker observations. |
+| `job:ID` | Inspect checkpoint, plan, attempt count, time, deadline and evidence when recorded. Query status or retrieve results. Only an accepted job with matching report digest offers results. Retrieval rechecks the digest. |
+
+```bash
+./harness choices before.json after.json --require pure
+./harness act conflicts before.json after.json --json
+./harness recon job:ID --json
+./harness act status job:ID
+./harness act results job:ID
+```
+
+Replace ID with a local job ID. Prefix reserved filenames with `./`.
+Inspection reads input bytes locally to check preconditions and can hash
+a private report. File observations identify inputs by position, size and
+SHA-256. Treat these fingerprints as private. Use trusted directories with
+cooperating writers. Final file symlinks are rejected. The scoped readers
+require a parent other than the filesystem root. Explicit `act read` returns
+full contents. Configuration actions disclose key names. Keep outputs local
+unless authorized to share them.
+
+The fixed allow list covers these queries and computations. It does not
+enable writes, agent spawning, approvals or job submission. The existing
+`job submit audit` path retains its own admission and verification procedure.
+
 ## Configuration review
 
 The repository-root `harness` executable uses Tcl 8.6. Its diff command

@@ -2,6 +2,12 @@
 
 24 December 2026 · [Proposed operations](discoverable-operations.md) · Local source review and focused tests
 
+**Local implementation, 25 December 2026.** The [operator guide](../tools/CONTEXT.md#discoverable-operations)
+covers the runnable discovery subset. Start with `./harness look`, inspect
+Comn with `./harness recon comn` and try `./harness choices README.md`.
+Provider substitution is exercised on scoped file reads. Job inspection
+covers the local audit worker. The remaining domain examples are design targets.
+
 **The first reference contract is implemented.** LLMAgent `2feb3a4` adds two opt-in providers for [scoped files](../../../github/llmagent/docs/scoped-files.md). Comn already defines what a local implementation can tell a caller. LLMAgent already advertises, selects and invokes providers. Anemos already gives those providers names and verbs that rules can use. The weakest link is the description of each individual action and the evidence returned after it runs.
 
 ## What exists at each boundary

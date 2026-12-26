@@ -24,6 +24,26 @@ previews changes. Use `./harness sync --apply` only for an authorized update.
 The command prints a private backup path and a guarded restore command.
 See the [adapter contract](adapters/CONTEXT.md) for limits and recovery.
 
+## Discover operations
+
+From this checkout, try a real target before invoking an operation.
+
+```bash
+./harness look --goal agent
+./harness recon comn --provider Comn.Repo.File
+./harness choices README.md --require sha256
+./harness act read README.md --provider scoped.file.native --json
+./harness choices entries
+./harness act audit entries
+./harness act list jobs
+```
+
+The first two commands inspect declarations. The file commands find eligible
+readers and return the selected reader's bytes and receipt. The foreground
+audit prints its findings immediately. Use the background job below for a
+saved report. See [targets, guarantees and privacy](tools/CONTEXT.md#discoverable-operations)
+and the [original design](memory/discoverable-operations.md).
+
 ## Run a background audit
 
 ```bash

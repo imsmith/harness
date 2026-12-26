@@ -219,13 +219,59 @@ test config-1 {read-only Comn and LLMAgent comparison keeps values private} -con
         [expr {[hub::readFile $left] eq $a && [hub::readFile $right] eq $b}]
 } -result {1 1 1 0 1}
 
+test discovery-0 {Comn contracts are inspectable without granting callback access} -constraints localRuntime -body {
+    set row [exec $repo/harness recon comn --provider Comn.Repo.File --json]
+    list [string match {*backends*} $row] [string match {*descriptive only*} $row] \
+        [catch {exec $repo/harness act write comn}]
+} -result {1 1 1}
+
+test discovery-1 {inventory and action policy are distinct} -constraints localRuntime -body {
+    set catalog [exec $repo/harness recon --goal agent --json]
+    set f "$sandbox/secret file"
+    put $f {{"private":"do-not-print"}}
+    set view [exec $repo/harness look $f --json]
+    set choices [exec $repo/harness choices $f --require pure]
+    set unavailable [catch {exec $repo/harness act write $f --json} reason]
+    list [string match {*builtin.agent*} $catalog] [string match {*denied by local policy*} $catalog] \
+        [regexp {private|do-not-print} $view] [string match {*inventory*} $choices] \
+        [regexp {read|write|compare} $choices] $unavailable [string match {*denied*} $reason] \
+        [expr {[hub::readFile $f] eq {{"private":"do-not-print"}}}]
+} -result {1 1 0 1 0 1 1 1}
+
+test discovery-2 {two implementations return the same revision and respect selection} -constraints localRuntime -body {
+    set f $sandbox/sample
+    put $f hello
+    set results {}
+    foreach backend {native comn} {
+        set row [exec $repo/harness act read $f --require sha256 --provider scoped.file.$backend --json]
+        lappend results [string match "*scoped.file.$backend*" $row] \
+            [regexp {"revision":"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"} $row] \
+            [regexp {"result":"hello"} $row]
+    }
+    lappend results [catch {exec $repo/harness act read $f --require pure}] \
+        [catch {exec $repo/harness act read $f --provider absent}]
+} -result {1 1 1 1 1 1 1 1}
+
+test discovery-3 {invalid objects fail inspection and comparisons keep values private} -constraints localRuntime -body {
+    set a $sandbox/a.json
+    set b $sandbox/b.json
+    put $a {{"x":1,"x":2}}
+    put $b {{"x":"secret"}}
+    set invalid [exec $repo/harness recon $a --goal inventory --json]
+    put $a {{"x":1}}
+    set actions [exec $repo/harness choices $a $b --goal conflicts]
+    set rows [exec $repo/harness act conflicts $a $b --json]
+    list [string match {*duplicate_key*} $invalid] [string match {*conflicts*} $actions] \
+        [regexp {inventory|compare} $actions] [string match {*changed*} $rows] [regexp {secret} $rows]
+} -result {1 1 0 1 0}
+
 test mission-1 {separate worker and reader, fixture-only inputs, altered evidence refused} -constraints localRuntime -setup {
     source $repo/tools/harness.tcl
     lassign [hub::beam] base runtime
     set id 0123456789abcdef01234567
     set folder $sandbox/state/jobs/$id
     file mkdir $folder $sandbox/provenance/claude
-    file copy $repo/tools/audit.tcl $repo/tools/mission.exs $sandbox/tools
+    file copy $repo/tools/audit.tcl $repo/tools/mission.exs $repo/tools/entries.exs $repo/tools/job_query.exs $repo/tools/operations.exs $sandbox/tools
     file copy $repo/provenance/claude/skill-base.tcldata $sandbox/provenance/claude
     set nativeHome [makeDirectory {worker home}]
     foreach p {.claude/CLAUDE.md .codex/AGENTS.md .config/opencode/AGENTS.md .hermes/SOUL.md .gemini/GEMINI.md} {
@@ -237,13 +283,20 @@ test mission-1 {separate worker and reader, fixture-only inputs, altered evidenc
     exec env HOME=$nativeHome {*}$runtime tools/mission.exs $base $sandbox start $id
     set status [exec ./harness job status $id]
     set report [exec ./harness job results $id]
+    set available [exec ./harness choices job:$id]
+    set details [exec ./harness recon job:$id --json]
+    set retrieved [exec ./harness act results job:$id]
     put $folder/report.txt changed
+    set changed [exec ./harness choices job:$id]
     list $status [string match {*5 pending changes*} $report] \
+        [string match {*results*} $available] [expr {$report eq $retrieved}] \
+        [string match {*deadline*} $details] [regexp {"(token|attempt)"} $details] \
+        [string match {*results*} $changed] \
         [catch {exec ./harness job results $id}] [catch {exec ./harness job status ../outside}]
 } -cleanup {
     cd $cwd
     removeDirectory $nativeHome
-} -result {{0123456789abcdef01234567 audit accepted} 1 1 1}
+} -result {{0123456789abcdef01234567 audit accepted} 1 1 1 1 0 0 1 1}
 
 removeDirectory $sandbox
 

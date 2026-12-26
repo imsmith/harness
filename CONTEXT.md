@@ -22,6 +22,10 @@ does not authorize execution or make its instructions apply to every task.
 - Task procedures appear in [the shared index](skills/shared.tcldata).
   Run `./harness skills` from this directory and read the matching
   `skills/<name>/SKILL.md`. Use the full library only for explicit lookup.
+- For local operation discovery use `./harness look --goal TEXT`, then
+  `./harness recon TARGET --json` or `./harness choices TARGET --json`.
+  See [targets and guarantees](tools/CONTEXT.md#discoverable-operations).
+  Discovery grants no permission. File reads and job reports may disclose private data.
 - For local JSON configuration review use `./harness config inventory FILE`,
   `./harness config compare LEFT RIGHT` or `./harness config conflicts LEFT RIGHT`.
   Keep private values out of prompts. Review key names before sharing.
